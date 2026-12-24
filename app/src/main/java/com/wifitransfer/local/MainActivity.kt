@@ -299,8 +299,16 @@ class MainActivity : Activity() {
                 if (stream == null) { respond(out, "404 Not Found", "text/plain", "No se pudo leer el archivo"); return }
                 val bytes = stream.use { it.readBytes() }
                 val safe = URLEncoder.encode(name(uri), "UTF-8").replace("+", "%20")
-                val header = "HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\nContent-Length: ${bytes.size}\r\nContent-Disposition: attachment; filename*=UTF-8''$safe\r\nConnection: close\r\n\r\n"
-                out.write(header.toByteArray(Charsets.UTF_8)); out.write(bytes); out.flush()
+                    val fallback = name(uri).replace(Regex("[^A-Za-z0-9._-]"), "_")
+                    val header = "HTTP/1.1 200 OK\r\n" +
+                            "Content-Type: application/octet-stream\r\n" +
+                            "Content-Length: ${bytes.size}\r\n" +
+                            "Content-Disposition: attachment; filename=\"$fallback\"; filename*=UTF-8''$safe\r\n" +
+                            "Cache-Control: no-store\r\n" +
+                            "Connection: close\r\n\r\n"
+                    out.write(header.toByteArray(Charsets.UTF_8))
+                    out.write(bytes)
+                    out.flush()
             } else {
                 val html = buildString {
                     append("""<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#174da5"><title>WiFi Transfer</title><style>

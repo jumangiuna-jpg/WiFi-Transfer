@@ -28,7 +28,7 @@ jobs:
           gradle-version: '8.9'
 
       - name: Construir APK
-        run: gradle --no-daemon assembleDebug
+        run: chmod +x ./gradlew && ./gradlew --no-daemon assembleDebug
 
       - name: Guardar APK
         uses: actions/upload-artifact@v4
